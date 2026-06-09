@@ -1,0 +1,20 @@
+name: calculator
+description: "Evaluate a basic math expression. Example: '2 + 2 * 10'"
+version: "1.0.0"
+
+# Tool interface
+parameters:
+  - name: expression
+    type: string
+    required: true
+    description: "A basic math expression string to evaluate, e.g. '2 + 2 * 10'"
+
+returns:
+  type: string
+  description: "The result of the evaluated expression, or an error message prefixed with 'Error:'"
+
+# Implementation
+implementation:
+  type: python
+  path: tools/calculator.py
+  function: calculator

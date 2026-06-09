@@ -1,0 +1,88 @@
+spec_version: "0.1.0"
+
+# --------------------------------------------------------------------------
+# Identity
+# --------------------------------------------------------------------------
+name: single-agent-langraph
+display_name: "Single General-Purpose Assistant"
+description: >
+  A helpful general-purpose assistant that uses a ReAct-style tool-use loop.
+  Given a user prompt it reasons with an LLM, calls tools when relevant
+  (calculator, word counter), and continues reasoning until it can respond.
+version: "1.0.0"
+
+# --------------------------------------------------------------------------
+# Model
+# --------------------------------------------------------------------------
+model:
+  provider: openai
+  id: "${OPENAI_MODEL:-gpt-4o}"
+  temperature: 0
+
+# --------------------------------------------------------------------------
+# Soul & Rules
+# --------------------------------------------------------------------------
+soul: SOUL.md
+rules: RULES.md
+
+# --------------------------------------------------------------------------
+# Skills (capabilities)
+# --------------------------------------------------------------------------
+skills:
+  - name: general-assistant
+    path: skills/general-assistant/SKILL.md
+
+# --------------------------------------------------------------------------
+# Tools
+# --------------------------------------------------------------------------
+tools:
+  - name: calculator
+    path: tools/calculator.yaml
+  - name: word_count
+    path: tools/word_count.yaml
+
+# --------------------------------------------------------------------------
+# Memory
+# --------------------------------------------------------------------------
+memory:
+  backend: in-memory
+  # TRANSLATION NOTE: Source LangGraph agent uses no checkpointer/persistence.
+  # Memory is per-session only. For persistent memory add a backend (e.g. sqlite).
+  path: memory/MEMORY.md
+
+# --------------------------------------------------------------------------
+# Orchestration
+# --------------------------------------------------------------------------
+orchestration:
+  # ReAct loop: agent reasons → calls tools if needed → reasons again → responds.
+  # In OpenGAP the runtime handles the tool-call ↔ LLM loop automatically when
+  # tools are declared and the model supports function-calling.
+  loop: react          # think → act(tools) → observe → think … until no tool call
+  max_iterations: 10
+
+# --------------------------------------------------------------------------
+# Delegation
+# --------------------------------------------------------------------------
+delegation:
+  mode: none           # Single-agent — no sub-agents
+
+# --------------------------------------------------------------------------
+# Environment variables required at runtime
+# --------------------------------------------------------------------------
+env:
+  - name: OPENAI_API_KEY
+    required: true
+    description: "OpenAI API key"
+  - name: OPENAI_MODEL
+    required: false
+    default: "gpt-4o"
+    description: "OpenAI model ID to use"
+
+# --------------------------------------------------------------------------
+# Entry point
+# --------------------------------------------------------------------------
+entrypoint:
+  # Run with: gitagent --dir . "<your prompt>"
+  # Or:       opengap run --agent . --input '{"prompt": "What is 2+2?"}'
+  input_field: prompt
+  output_field: result

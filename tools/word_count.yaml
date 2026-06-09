@@ -1,0 +1,20 @@
+name: word_count
+description: "Count the number of words in a text string."
+version: "1.0.0"
+
+# Tool interface
+parameters:
+  - name: text
+    type: string
+    required: true
+    description: "The text string whose words should be counted"
+
+returns:
+  type: string
+  description: "The number of words in the text, as a string representation of an integer"
+
+# Implementation
+implementation:
+  type: python
+  path: tools/word_count.py
+  function: word_count
